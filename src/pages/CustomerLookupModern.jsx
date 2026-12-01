@@ -16,12 +16,9 @@ import QrScannerModal from '../components/Warranty/QrScannerModal';
 import { getEquipmentTypeLabel } from '../config/equipmentCategories';
 import { equipmentSlots } from '../utils/warrantyLookupDisplay';
 import { PHONE_REGEX } from '../config/phone';
+import { formatDate } from '../utils/formatDate';
 
-const formatDate = (value, language) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  return isNaN(d) ? '—' : d.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', { year: 'numeric', month: 'short', day: 'numeric' });
-};
+const formatLookupDate = (value, language) => formatDate(value, language) || '—';
 
 /** One warranty result — everything a technician at the car needs on one card. */
 const LookupResultCard = ({ item, t, language, onShowQr }) => (
@@ -41,7 +38,7 @@ const LookupResultCard = ({ item, t, language, onShowQr }) => (
         <div className="text-right space-y-1">
           <StatusBadge status={`WARRANTY_${item.status}`} />
           <p className="font-mono text-xs text-neutral-500">{item.warranty_book_number || '—'}</p>
-          <p className="text-xs text-neutral-500">{t('installationDate')}: {formatDate(item.installation_date, language)}</p>
+          <p className="text-xs text-neutral-500">{t('installationDate')}: {formatLookupDate(item.installation_date, language)}</p>
         </div>
       </div>
 
@@ -134,6 +131,10 @@ const CustomerLookupModern = () => {
   // Ref (not state) so the stable handleQrDecode callback can gate without
   // going stale — one lookup in flight at a time across both entry points.
   const inFlightRef = useRef(false);
+  // Last scanned QR value — lets "Retry" repeat the QR lookup instead of
+  // falling through to the phone search (which failed with "invalid phone"
+  // when the phone field was empty).
+  const lastQrRef = useRef(null);
 
   const performSearch = async () => {
     if (inFlightRef.current) return;
@@ -170,6 +171,7 @@ const CustomerLookupModern = () => {
   const handleQrDecode = useCallback(async (qrValue) => {
     setScannerOpen(false);
     if (inFlightRef.current) return;
+    lastQrRef.current = qrValue;
     setPhoneError(null);
     setError(null);
     setSearchMode('qr');
@@ -229,7 +231,13 @@ const CustomerLookupModern = () => {
         {!loading && error && (
           <Card>
             <CardContent>
-              <ErrorState title={t('lookupFailed')} description={error} onRetry={performSearch} />
+              <ErrorState
+                title={t('lookupFailed')}
+                description={error}
+                onRetry={searchMode === 'qr'
+                  ? () => handleQrDecode(lastQrRef.current)
+                  : performSearch}
+              />
             </CardContent>
           </Card>
         )}

@@ -2,6 +2,7 @@ import { Modal } from '../UI/Modal';
 import StatusBadge from '../UI/StatusBadge';
 import AuthenticatedPhoto from '../UI/AuthenticatedPhoto';
 import { registrationRequestsAPI } from '../../services/api';
+import { formatDate } from '../../utils/formatDate';
 
 const Field = ({ label, value }) => (
   <div>
@@ -40,16 +41,12 @@ const RegistrationRequestDetailModal = ({ isOpen, onClose, request, t, language 
           <Field label={t('branchCode')} value={request.branch_name || request.branch_code} />
           <Field
             label={t('createdDate')}
-            value={new Date(request.created_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', {
-              year: 'numeric', month: 'short', day: 'numeric',
-            })}
+            value={formatDate(request.created_at, language)}
           />
           {request.reviewed_at && (
             <Field
               label={t('reviewedAt')}
-              value={new Date(request.reviewed_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', {
-                year: 'numeric', month: 'short', day: 'numeric',
-              })}
+              value={formatDate(request.reviewed_at, language)}
             />
           )}
           {request.reviewer_name && <Field label={t('reviewedBy')} value={request.reviewer_name} />}

@@ -23,6 +23,7 @@ import WarrantyFormFields from '../components/WarrantyFormFields';
 import useWarrantyValidation from '../hooks/useWarrantyValidation';
 import { toEditableEquipment } from '../config/equipmentCategories';
 import useDebouncedValue from '../hooks/useDebouncedValue';
+import { formatDate } from '../utils/formatDate';
 
 // MySQL DATE/DATETIME → YYYY-MM-DD for <input type="date">
 const toInputDate = (val) => {
@@ -336,7 +337,7 @@ const AdminWarrantyFormsModern = () => {
     {
       key: 'date',
       header: t('date'),
-      render: (f) => new Date(f.created_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', { year: 'numeric', month: 'short', day: 'numeric' }),
+      render: (f) => formatDate(f.created_at, language) || '—',
     },
     {
       key: 'warrantyStatus',

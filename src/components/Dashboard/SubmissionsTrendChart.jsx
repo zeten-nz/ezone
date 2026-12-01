@@ -1,8 +1,9 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { formatDate } from '../../utils/formatDate';
 
 const dayLabel = (isoDate, language) => {
   const date = new Date(`${isoDate}T00:00:00`);
-  return date.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', { day: 'numeric', month: 'short' });
+  return formatDate(date, language, { year: false });
 };
 
 function TrendTooltip({ active, payload, language }) {

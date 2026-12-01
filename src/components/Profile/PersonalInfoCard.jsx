@@ -1,6 +1,7 @@
 import { User, AtSign, Phone, MapPin, Building2, ShieldCheck, Calendar, Clock } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../UI/Card';
 import StatusBadge from '../UI/StatusBadge';
+import { formatDate } from '../../utils/formatDate';
 
 const InfoField = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3">
@@ -14,14 +15,7 @@ const InfoField = ({ icon: Icon, label, value }) => (
   </div>
 );
 
-const formatDate = (value, language, withTime = false) => {
-  if (!value) return null;
-  const locale = language === 'ru' ? 'ru-RU' : 'uz-UZ';
-  const options = withTime
-    ? { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
-    : { year: 'numeric', month: 'short', day: 'numeric' };
-  return new Date(value).toLocaleDateString(locale, options);
-};
+const formatProfileDate = (value, language, withTime = false) => formatDate(value, language, { time: withTime });
 
 // Accounts created before first_name/last_name existed (or created directly
 // by an admin rather than through registration) have neither column
@@ -65,11 +59,11 @@ const PersonalInfoCard = ({ profile, t, language }) => {
               </div>
             </div>
           </div>
-          <InfoField icon={Calendar} label={t('registrationDate')} value={formatDate(profile.created_at, language)} />
+          <InfoField icon={Calendar} label={t('registrationDate')} value={formatProfileDate(profile.created_at, language)} />
           <InfoField
             icon={Clock}
             label={t('lastLogin')}
-            value={profile.last_login_at ? formatDate(profile.last_login_at, language, true) : t('never')}
+            value={profile.last_login_at ? formatProfileDate(profile.last_login_at, language, true) : t('never')}
           />
         </div>
       </CardContent>

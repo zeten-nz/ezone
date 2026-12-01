@@ -19,6 +19,7 @@ import Pagination from '../components/UI/Pagination';
 import AuthenticatedPhoto from '../components/UI/AuthenticatedPhoto';
 import RegistrationRequestDetailModal from '../components/RegistrationRequests/RegistrationRequestDetailModal';
 import RejectReasonModal from '../components/RegistrationRequests/RejectReasonModal';
+import { formatDate } from '../utils/formatDate';
 
 const PAGE_SIZE = 10;
 
@@ -167,7 +168,7 @@ const AdminRegistrationRequestsModern = () => {
     {
       key: 'created',
       header: t('createdDate'),
-      render: (r) => new Date(r.created_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', { year: 'numeric', month: 'short', day: 'numeric' }),
+      render: (r) => formatDate(r.created_at, language) || '—',
     },
     {
       key: 'status',

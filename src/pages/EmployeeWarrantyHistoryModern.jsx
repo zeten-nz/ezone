@@ -21,6 +21,7 @@ import WarrantyFormFields from '../components/WarrantyFormFields';
 import useWarrantyValidation from '../hooks/useWarrantyValidation';
 import { toEditableEquipment } from '../config/equipmentCategories';
 import useDebouncedValue from '../hooks/useDebouncedValue';
+import { formatDate } from '../utils/formatDate';
 
 const EDIT_WINDOW_HOURS = 24;
 
@@ -188,7 +189,7 @@ const EmployeeWarrantyHistoryModern = () => {
     {
       key: 'installDate',
       header: t('installationDate'),
-      render: (f) => (f.installation_date ? new Date(f.installation_date).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'),
+      render: (f) => (formatDate(f.installation_date, language) || '—'),
     },
     {
       key: 'editWindow',
