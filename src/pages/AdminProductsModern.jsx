@@ -15,6 +15,7 @@ import DataTable from '../components/UI/DataTable';
 import Pagination from '../components/UI/Pagination';
 import CatalogReadOnlyNotice from '../components/Catalog/CatalogReadOnlyNotice';
 import { getProductCategoryLabel, getProductCategoryOptions } from '../config/productCategories';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const PAGE_SIZE = 20;
 
@@ -28,6 +29,7 @@ const AdminProductsModern = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -39,18 +41,21 @@ const AdminProductsModern = () => {
 
   useEffect(() => {
     setError(null);
+    let cancelled = false;
     void (async () => {
       try {
-        const response = await productAPI.getAll(currentPage, PAGE_SIZE, search, categoryFilter);
+        const response = await productAPI.getAll(currentPage, PAGE_SIZE, debouncedSearch, categoryFilter);
+        if (cancelled) return;
         setProducts(response.data.data);
         setPagination(response.data.pagination);
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
-  }, [currentPage, search, categoryFilter, refreshKey]);
+    return () => { cancelled = true; };
+  }, [currentPage, debouncedSearch, categoryFilter, refreshKey]);
 
   const handleRetry = () => {
     setLoading(true);

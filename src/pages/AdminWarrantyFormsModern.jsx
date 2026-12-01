@@ -22,6 +22,7 @@ import RejectReasonModal from '../components/RegistrationRequests/RejectReasonMo
 import WarrantyFormFields from '../components/WarrantyFormFields';
 import useWarrantyValidation from '../hooks/useWarrantyValidation';
 import { toEditableEquipment } from '../config/equipmentCategories';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 // MySQL DATE/DATETIME → YYYY-MM-DD for <input type="date">
 const toInputDate = (val) => {
@@ -49,6 +50,7 @@ const AdminWarrantyFormsModern = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   // Manual Verification workflow admin filter — 'all' | 'PENDING' | 'APPROVED' | 'REJECTED'.
   const [verificationFilter, setVerificationFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
@@ -108,22 +110,25 @@ const AdminWarrantyFormsModern = () => {
 
   // ── Data fetch ───────────────────────────────────────────────────────────────
   useEffect(() => {
+    let cancelled = false;
     void (async () => {
       try {
         const response = await warrantyAPI.getAllForms(
-          currentPage, pageSize, search, employeeId,
+          currentPage, pageSize, debouncedSearch, employeeId,
           verificationFilter !== 'all' ? verificationFilter : undefined
         );
+        if (cancelled) return;
         setError(null);
         setForms(response.data.data);
         setPagination(response.data.pagination);
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
-  }, [currentPage, pageSize, search, employeeId, verificationFilter, refreshKey]);
+    return () => { cancelled = true; };
+  }, [currentPage, pageSize, debouncedSearch, employeeId, verificationFilter, refreshKey]);
 
   const handleClearInstallerFilter = () => {
     setSearchParams((prev) => {

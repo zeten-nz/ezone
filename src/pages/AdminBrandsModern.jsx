@@ -13,6 +13,7 @@ import ErrorState from '../components/UI/ErrorState';
 import DataTable from '../components/UI/DataTable';
 import Pagination from '../components/UI/Pagination';
 import CatalogReadOnlyNotice from '../components/Catalog/CatalogReadOnlyNotice';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const PAGE_SIZE = 20;
 
@@ -26,23 +27,27 @@ const AdminBrandsModern = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [currentPage, setCurrentPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     setError(null);
+    let cancelled = false;
     void (async () => {
       try {
-        const response = await brandAPI.getAll(currentPage, PAGE_SIZE, search);
+        const response = await brandAPI.getAll(currentPage, PAGE_SIZE, debouncedSearch);
+        if (cancelled) return;
         setBrands(response.data.data);
         setPagination(response.data.pagination);
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
-  }, [currentPage, search, refreshKey]);
+    return () => { cancelled = true; };
+  }, [currentPage, debouncedSearch, refreshKey]);
 
   const handleRetry = () => {
     setLoading(true);

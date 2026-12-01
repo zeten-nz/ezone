@@ -20,6 +20,7 @@ import ClaimUrlQr from '../components/Warranty/ClaimUrlQr';
 import WarrantyFormFields from '../components/WarrantyFormFields';
 import useWarrantyValidation from '../hooks/useWarrantyValidation';
 import { toEditableEquipment } from '../config/equipmentCategories';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const EDIT_WINDOW_HOURS = 24;
 
@@ -45,6 +46,7 @@ const EmployeeWarrantyHistoryModern = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -68,18 +70,21 @@ const EmployeeWarrantyHistoryModern = () => {
   // ── Data fetch ───────────────────────────────────────────────────────────────
   useEffect(() => {
     setError(null);
+    let cancelled = false;
     void (async () => {
       try {
-        const response = await warrantyAPI.getMyForms(currentPage, pageSize, search);
+        const response = await warrantyAPI.getMyForms(currentPage, pageSize, debouncedSearch);
+        if (cancelled) return;
         setForms(response.data.data);
         setPagination(response.data.pagination);
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
-  }, [currentPage, pageSize, search, refreshKey]);
+    return () => { cancelled = true; };
+  }, [currentPage, pageSize, debouncedSearch, refreshKey]);
 
   const handleRetry = () => {
     setLoading(true);

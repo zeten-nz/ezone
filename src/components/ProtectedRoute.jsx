@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getHomePath } from '../config/navigation';
 
 const ProtectedRoute = ({ role }) => {
   const { user, logoutReason } = useAuth();
@@ -15,8 +16,11 @@ const ProtectedRoute = ({ role }) => {
     return <Navigate to="/login" replace state={state} />;
   }
 
+  // Signed in, but this route belongs to the other role (e.g. an admin
+  // opening an installer-only link): send them to their own home page.
+  // Redirecting to /login here made it look like they had been logged out.
   if (role && user.role !== role) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={getHomePath(user.role)} replace />;
   }
 
   return <Outlet />;

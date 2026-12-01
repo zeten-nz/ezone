@@ -19,6 +19,7 @@ import StatusBadge from '../components/UI/StatusBadge';
 import InventoryImportModal from '../components/Inventory/InventoryImportModal';
 import ManualOperationsModal from '../components/Inventory/ManualOperationsModal';
 import { downloadBlob, buildCsvFilename } from '../utils/download';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const PAGE_SIZE = 20;
 
@@ -39,6 +40,7 @@ const AdminInventoryModern = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [statusFilter, setStatusFilter] = useState('');
   const [advanced, setAdvanced] = useState(EMPTY_ADVANCED_FILTERS);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -71,11 +73,12 @@ const AdminInventoryModern = () => {
 
   useEffect(() => {
     setError(null);
+    let cancelled = false;
     void (async () => {
       try {
         const response = await inventoryAPI.getAll(currentPage, PAGE_SIZE, {
           status: statusFilter || undefined,
-          search: search || undefined,
+          search: debouncedSearch || undefined,
           installerId: advanced.installerId || undefined,
           branchId: advanced.branchId || undefined,
           importBatchId: advanced.importBatchId || undefined,
@@ -84,15 +87,17 @@ const AdminInventoryModern = () => {
           claimedFrom: advanced.claimedFrom || undefined,
           claimedTo: advanced.claimedTo || undefined,
         });
+        if (cancelled) return;
         setItems(response.data.data);
         setPagination(response.data.pagination);
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
-  }, [currentPage, search, statusFilter, advanced, refreshKey]);
+    return () => { cancelled = true; };
+  }, [currentPage, debouncedSearch, statusFilter, advanced, refreshKey]);
 
   const handleRetry = () => {
     setLoading(true);

@@ -13,6 +13,7 @@ import { SkeletonTable } from '../components/UI/Skeleton';
 import ErrorState from '../components/UI/ErrorState';
 import DataTable from '../components/UI/DataTable';
 import Pagination from '../components/UI/Pagination';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const PAGE_SIZE = 20;
 
@@ -73,6 +74,7 @@ const AdminPointsConfigModern = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [currentPage, setCurrentPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
   const [toast, setToast] = useState(null);
@@ -86,18 +88,21 @@ const AdminPointsConfigModern = () => {
 
   useEffect(() => {
     setError(null);
+    let cancelled = false;
     void (async () => {
       try {
-        const response = await pointsAPI.getProductConfigs(currentPage, PAGE_SIZE, search || undefined);
+        const response = await pointsAPI.getProductConfigs(currentPage, PAGE_SIZE, debouncedSearch || undefined);
+        if (cancelled) return;
         setRows(response.data.data);
         setPagination(response.data.pagination);
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
-  }, [currentPage, search, refreshKey]);
+    return () => { cancelled = true; };
+  }, [currentPage, debouncedSearch, refreshKey]);
 
   useEffect(() => {
     void (async () => {
