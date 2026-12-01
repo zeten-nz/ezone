@@ -19,8 +19,8 @@
  *       motion-dom, motion-utils) and missing just one silently pulls ~150KB
  *       gzip into the chunk every page downloads, including the login page.
  *
- *  3. SOURCE MAPS      — 'hidden' mode: maps generated for error monitoring
- *                         tools but NOT linked in the HTML (not exposed to users).
+ *  3. SOURCE MAPS      — disabled: no .map files are emitted, so the
+ *                         original source is never downloadable from the site.
  *
  *  4. PREVIEW SERVER   — Configured to match production port.
  */
@@ -65,9 +65,9 @@ export default defineConfig({
       },
     },
 
-    // 'hidden' — source maps are written to disk but NOT referenced in the
-    // HTML output, so they are not accidentally served to end users.
-    sourcemap: 'hidden',
+    // No source maps in production builds — .map files would expose the
+    // full original source to anyone who requests them.
+    sourcemap: false,
   },
 
   // ── Preview server ─────────────────────────────────────────────────────────
