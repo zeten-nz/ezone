@@ -48,8 +48,10 @@ const Autocomplete = ({
       setHighlighted((h) => Math.max(h - 1, 0));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (highlighted >= 0 && results[highlighted]) {
-        onSelect(results[highlighted]);
+      // A single remaining match is picked on Enter without arrowing to it.
+      const item = highlighted >= 0 ? results[highlighted] : (results.length === 1 ? results[0] : null);
+      if (item) {
+        onSelect(item);
         setOpen(false);
       }
     } else if (e.key === 'Escape') {
@@ -66,6 +68,7 @@ const Autocomplete = ({
           type="text"
           value={query}
           disabled={disabled}
+          aria-invalid={error ? true : undefined}
           onChange={(e) => {
             onQueryChange(e.target.value);
             setOpen(true);

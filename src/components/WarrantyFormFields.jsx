@@ -315,6 +315,7 @@ const WarrantyFormFields = ({
           equipment={formData.equipment || []}
           onChange={(equipment) => onEquipmentChange?.(equipment)}
           errors={errors.equipment || {}}
+          serialErrors={errors.equipmentSerials || {}}
         />
 
         {legacyEquipment && (

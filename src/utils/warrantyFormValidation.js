@@ -69,7 +69,12 @@ export const validateWarrantyForm = (formData, t) => {
     }
   }
 
+  // Product errors (errors.equipment) and serial errors
+  // (errors.equipmentSerials) are kept apart so each renders under the
+  // input it is actually about — a serial error shown under the Product
+  // field made installers think a filled serial was "empty".
   const equipmentErrors = {};
+  const serialErrors = {};
   (formData.equipment || []).forEach((row) => {
     if (row.enabled === false) return;
     if (!row.product && !isTypedCylinderRow(row)) {
@@ -77,10 +82,13 @@ export const validateWarrantyForm = (formData, t) => {
       return;
     }
     const error = serialValidationError(row.equipment_type, getSerialNumbers(row));
-    if (error) equipmentErrors[row.equipment_type] = t(error).replace('{max}', EQUIPMENT_SERIAL_RULES[row.equipment_type].max);
+    if (error) serialErrors[row.equipment_type] = t(error).replace('{max}', EQUIPMENT_SERIAL_RULES[row.equipment_type].max);
   });
   if (Object.keys(equipmentErrors).length > 0) {
     errors.equipment = equipmentErrors;
+  }
+  if (Object.keys(serialErrors).length > 0) {
+    errors.equipmentSerials = serialErrors;
   }
 
   return errors;

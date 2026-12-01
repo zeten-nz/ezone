@@ -21,7 +21,10 @@ const useProductSearch = (equipmentType, brand, fuelType) => {
   useEffect(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
-    if (!query.trim() || !brand) {
+    // Brand is required; an EMPTY query is allowed and lists that brand's
+    // products (server caps at 20), so the dropdown is useful on focus
+    // instead of showing "nothing found" until the installer guesses text.
+    if (!brand) {
       setResults([]);
       setLoading(false);
       return undefined;

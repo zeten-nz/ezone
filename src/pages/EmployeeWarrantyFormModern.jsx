@@ -8,10 +8,8 @@ import Button from '../components/UI/Button';
 import Toast from '../components/UI/Toast';
 import { Card, CardContent } from '../components/UI/Card';
 import ClaimUrlQr from '../components/Warranty/ClaimUrlQr';
-import WarrantyFormFields, {
-  createEmptyWarrantyForm,
-  validateWarrantyForm,
-} from '../components/WarrantyFormFields';
+import WarrantyFormFields, { createEmptyWarrantyForm } from '../components/WarrantyFormFields';
+import useWarrantyValidation from '../hooks/useWarrantyValidation';
 
 const EmployeeWarrantyFormModern = () => {
   const { t } = useLanguage();
@@ -22,24 +20,21 @@ const EmployeeWarrantyFormModern = () => {
   // timer: the installer needs time to show the QR to the customer, so the
   // screen stays until an explicit "Yopish".
   const [submittedWarranty, setSubmittedWarranty] = useState(null);
-  const [errors, setErrors] = useState({});
   const [scannerOpen, setScannerOpen] = useState(false);
   // Lazy initializer — createEmptyWarrantyForm() mints a fresh
   // submission_uuid (this warranty's local create-idempotency key), so it
   // must only run once per form instance, not on every re-render.
   const [formData, setFormData] = useState(() => createEmptyWarrantyForm());
+  const { errors, validate, reset: resetValidation } = useWarrantyValidation(formData, t);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: null }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const newErrors = validateWarrantyForm(formData, t);
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+    if (!validate()) {
       setToast({ type: 'error', message: t('fillRequiredFields') });
       return;
     }
@@ -69,7 +64,7 @@ const EmployeeWarrantyFormModern = () => {
   const handleCloseSuccess = () => {
     setFormData(createEmptyWarrantyForm());
     setSubmittedWarranty(null);
-    setErrors({});
+    resetValidation();
     setToast(null);
     setScannerOpen(false);
   };
@@ -163,7 +158,7 @@ const EmployeeWarrantyFormModern = () => {
           />
 
           <div className="flex gap-3 justify-end">
-            <Button variant="secondary" type="reset" onClick={() => setFormData(createEmptyWarrantyForm())}>
+            <Button variant="secondary" type="reset" onClick={() => { setFormData(createEmptyWarrantyForm()); resetValidation(); setToast(null); }}>
               {t('clear')}
             </Button>
             <Button type="submit" loading={loading}>

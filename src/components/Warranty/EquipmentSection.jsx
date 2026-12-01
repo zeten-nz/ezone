@@ -26,7 +26,7 @@ const fuelTypeOptions = (t) => [
 // the Manual Verification fallback UI is removed from the active workflow.
 // The value is still required server-side for catalog products and is sent
 // to EasyGas as the component's serial_number.
-const EquipmentRow = ({ row, fuelType, onChange, error }) => {
+const EquipmentRow = ({ row, fuelType, onChange, error, serialError }) => {
   const { t } = useLanguage();
   const { brands, loading: brandsLoading } = useBrandOptions(row.equipment_type);
   const { query, setQuery, results, loading } = useProductSearch(row.equipment_type, row.brand, fuelType);
@@ -132,6 +132,7 @@ const EquipmentRow = ({ row, fuelType, onChange, error }) => {
 
       </div>
       <SerialInputs type={row.equipment_type} serials={serials} disabled={!row.product && !isTypedCylinderRow(row)}
+        disabledHint={t('valProductRequired')} error={serialError}
         onChange={(serial_numbers) => onChange({ ...row, serial_numbers })} />
     </div>
   );
@@ -146,7 +147,7 @@ const EquipmentRow = ({ row, fuelType, onChange, error }) => {
  * `equipment` is always exactly 4 rows (see config/equipmentCategories.js's
  * EMPTY_EQUIPMENT_ROWS); `onChange` replaces the whole array.
  */
-const EquipmentSection = ({ fuelType, onFuelTypeChange, equipment, onChange, errors = {}, fuelTypeError }) => {
+const EquipmentSection = ({ fuelType, onFuelTypeChange, equipment, onChange, errors = {}, serialErrors = {}, fuelTypeError }) => {
   const { t } = useLanguage();
 
   const handleRowChange = (index, updatedRow) => {
@@ -170,6 +171,7 @@ const EquipmentSection = ({ fuelType, onFuelTypeChange, equipment, onChange, err
           fuelType={fuelType}
           onChange={(updatedRow) => handleRowChange(index, updatedRow)}
           error={errors[row.equipment_type]}
+          serialError={serialErrors[row.equipment_type]}
         />
       ))}
     </div>

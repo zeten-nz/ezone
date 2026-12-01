@@ -17,7 +17,8 @@ import Pagination from '../components/UI/Pagination';
 import StatusBadge from '../components/UI/StatusBadge';
 import WarrantyDetailModal from '../components/Warranty/WarrantyDetailModal';
 import ClaimUrlQr from '../components/Warranty/ClaimUrlQr';
-import WarrantyFormFields, { validateWarrantyForm } from '../components/WarrantyFormFields';
+import WarrantyFormFields from '../components/WarrantyFormFields';
+import useWarrantyValidation from '../hooks/useWarrantyValidation';
 import { toEditableEquipment } from '../config/equipmentCategories';
 
 const EDIT_WINDOW_HOURS = 24;
@@ -58,7 +59,7 @@ const EmployeeWarrantyHistoryModern = () => {
 
   // ── Edit modal state ─────────────────────────────────────────────────────────
   const [editFormData, setEditFormData] = useState(null);
-  const [editErrors, setEditErrors] = useState({});
+  const { errors: editErrors, validate: validateEdit, reset: resetEditValidation } = useWarrantyValidation(editFormData, t);
   const [editLoading, setEditLoading] = useState(false);
   const [editScannerOpen, setEditScannerOpen] = useState(false);
   const [editFormId, setEditFormId] = useState(null);
@@ -115,7 +116,7 @@ const EmployeeWarrantyHistoryModern = () => {
       owner_phone_unavailable:      !form.owner_phone,
       equipment:                    toEditableEquipment(form.equipment),
     });
-    setEditErrors({});
+    resetEditValidation();
 
     // A historical row recorded before either equipment redesign existed
     // has no `equipment` rows but still has the original free-text fields
@@ -127,21 +128,18 @@ const EmployeeWarrantyHistoryModern = () => {
   const handleEditClose = () => {
     setEditFormId(null);
     setEditFormData(null);
-    setEditErrors({});
+    resetEditValidation();
     setEditLegacyEquipment(null);
   };
 
   const handleEditInputChange = (e) => {
     const { name, value } = e.target;
     setEditFormData((prev) => ({ ...prev, [name]: value }));
-    if (editErrors[name]) setEditErrors((prev) => ({ ...prev, [name]: null }));
   };
 
   const handleEditSave = async (e) => {
     e.preventDefault();
-    const newErrors = validateWarrantyForm(editFormData, t);
-    if (Object.keys(newErrors).length > 0) {
-      setEditErrors(newErrors);
+    if (!validateEdit()) {
       setToast({ type: 'error', message: t('fillRequiredFields') });
       return;
     }

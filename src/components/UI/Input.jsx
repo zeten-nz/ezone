@@ -28,6 +28,7 @@ const Input = forwardRef(({
         {Icon && <Icon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-neutral-400" />}
         <input
           ref={ref}
+          aria-invalid={error ? true : undefined}
           type={inputType}
           className={`w-full px-4 py-2.5 rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-0 ${
             Icon ? 'pl-10' : ''

@@ -59,3 +59,14 @@ test('enabled cylinder carrying existing TYPED identity passes without a catalog
   assert.deepEqual(validateWarrantyForm(form, t), {});
   assert.equal(isEquipmentSectionComplete(form), true);
 });
+
+test('serial errors are reported under equipmentSerials (shown under the serial inputs), not under the product', () => {
+  const form = base();
+  form.equipment = form.equipment.map((r) => (r.equipment_type === 'CYLINDER' ? { ...r, enabled: true, product: { id: 4, name: 'CYL' }, serial_numbers: [''] } : r));
+  const errors = validateWarrantyForm(form, t);
+  assert.equal(errors.equipment, undefined);
+  assert.equal(errors.equipmentSerials.CYLINDER, 'serialEmpty');
+  // once the installer fills it, re-validation (what the form now does live) is clean
+  form.equipment = form.equipment.map((r) => (r.equipment_type === 'CYLINDER' ? { ...r, serial_numbers: ['222545215252'] } : r));
+  assert.deepEqual(validateWarrantyForm(form, t), {});
+});
